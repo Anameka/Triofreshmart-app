@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TrioFresh Mart Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav a {
+      margin: 0 10px;
+      color: #3498db;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 20px auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      max-width: 800px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #3498db;
+      color: white;
+    }
+    .status-ok {
+      color: green;
+      font-weight: bold;
+    }
+    .status-low {
+      color: red;
+      font-weight: bold;
+    }
+    form input, form button {
+      padding: 8px;
+      margin: 5px;
+    }
+    form button {
+      background: #3498db;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    form button:hover {
+      background: #2980b9;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TrioFresh Mart Inventory Dashboard</h1>
+  </header>
+
+  <nav>
+    <a href="#" onclick="showSection('add')">Add Product</a>
+    <a href="#" onclick="showSection('stock')">Stock Update</a>
+    <a href="#" onclick="showSection('purchase')">Purchase</a>
+    <a href="#" onclick="showSection('sales')">Sales</a>
+    <a href="#" onclick="showSection('report')">Inventory Report</a>
+  </nav>
+
+  <!-- Add Product -->
+  <div id="add" class="card">
+    <h2>Add Product</h2>
+    <form id="addForm">
+      <input type="text" id="name" placeholder="Product Name" required>
+      <input type="text" id="department" placeholder="Department" required>
+      <input type="number" id="price" placeholder="Price" required>
+      <input type="number" id="quantity" placeholder="Quantity" required>
+      <input type="number" id="reorder" placeholder="Reorder Level" required>
+      <button type="submit">Add</button>
+    </form>
+  </div>
+
+  <!-- Stock Update -->
+  <div id="stock" class="card" style="display:none;">
+    <h2>Update Stock</h2>
+    <form id="stockForm">
+      <input type="text" id="stockName" placeholder="Product Name" required>
+      <input type="number" id="stockQty" placeholder="Quantity to Add" required>
+      <button type="submit">Update</button>
+    </form>
+  </div>
+
+  <!-- Purchase -->
+  <div id="purchase" class="card" style="display:none;">
+    <h2>Record Purchase</h2>
+    <form id="purchaseForm">
+      <input type="text" id="purchaseName" placeholder="Product Name" required>
+      <input type="number" id="purchaseQty" placeholder="Quantity Purchased" required>
+      <input type="text" id="supplier" placeholder="Supplier">
+      <button type="submit">Record</button>
+    </form>
+  </div>
+
+  <!-- Sales -->
+  <div id="sales" class="card" style="display:none;">
+    <h2>Record Sale</h2>
+    <form id="salesForm">
+      <input type="text" id="salesName" placeholder="Product Name" required>
+      <input type="number" id="salesQty" placeholder="Quantity Sold" required>
+      <input type="text" id="customer" placeholder="Customer">
+      <button type="submit">Record</button>
+    </form>
+  </div>
+
+  <!-- Inventory Report -->
+  <div id="report" class="card" style="display:none;">
+    <h2>Inventory Report</h2>
+    <table id="reportTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Reorder Level</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const inventory = [];
+
+    function showSection(id) {
+      document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+      if (id === 'report') renderReport();
+    }
+
+    // Add Product
+    document.getElementById('addForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const product = {
+        name: document.getElementById('name').value,
+        department: document.getElementById('department').value,
+        price: parseFloat(document.getElementById('price').value),
+        quantity: parseInt(document.getElementById('quantity').value),
+        reorderLevel: parseInt(document.getElementById('reorder').value)
+      };
+      inventory.push(product);
+      alert("✅ Product added!");
+      e.target.reset();
+    });
+
+    // Stock Update
+    document.getElementById('stockForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('stockName').value;
+      const qty = parseInt(document.getElementById('stockQty').value);
+      const product = inventory.find(p => p.name === name);
+      if (product) {
+        product.quantity += qty;
+        alert("✅ Stock updated!");
+      } else {
+        alert("❌ Product not found!");
+      }
+      e.target.reset();
+    });
+
+    // Purchase
+    document.getElementById('purchaseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('purchaseName').value;
+      const qty = parseInt(document.getElementById('purchaseQty').value);
+      const product = inventory.find(p => p.name === name);
+      if (product) {
+        product.quantity += qty;
+        alert("✅ Purchase recorded!");
+      } else {
+        alert("❌ Product not found!");
+      }
+      e.target.reset();
+    });
+
+    // Sales
+    document.getElementById('salesForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('salesName').value;
+      const qty = parseInt(document.getElementById('salesQty').value);
+      const product = inventory.find(p => p.name === name);
+      if (product && product.quantity >= qty) {
+        product.quantity -= qty;
+        alert("✅ Sale recorded!");
+      } else {
+        alert("❌ Not enough stock or product not found!");
+      }
+      e.target.reset();
+    });
+
+    // Report
+    function renderReport() {
+      const tbody = document.querySelector('#reportTable tbody');
+      tbody.innerHTML = "";
+      inventory.forEach(p => {
+        const status = p.quantity <= p.reorderLevel ? 
+          `<span class="status-low">⚠️ Reorder Needed</span>` : 
+          `<span class="status-ok">✅ Sufficient</span>`;
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.name}</td>
+            <td>${p.department}</td>
+            <td>₹${p.price}</td>
+            <td>${p.quantity}</td>
+            <td>${p.reorderLevel}</td>
+            <td>${status}</td>
+          </tr>
+        `;
+      });
+    }
+  </script>
+</body>
+</html>
